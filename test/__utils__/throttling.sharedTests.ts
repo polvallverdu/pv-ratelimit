@@ -104,9 +104,7 @@ export function runThrottlingRateLimiterTests(
 
 			expect(status1.success).toBe(false);
 			expect(status2.success).toBe(false);
-			expect(Math.abs(status1.waitTime - status2.waitTime)).toBeLessThanOrEqual(
-				2,
-			);
+			expect(status2.nextAllowedAt).toBe(status1.nextAllowedAt);
 		});
 
 		it("should return correct status after throttling", async () => {
