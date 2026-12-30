@@ -1,5 +1,11 @@
 # pv-ratelimit
 
+## 1.4.0
+
+### Minor Changes
+
+- 7f524e3: Add Postgres implementations of every algorithm, in `pv-ratelimit/postgres`. `ioredis` is now an optional peer dependency.
+
 ## 1.3.2
 
 ### Patch Changes
