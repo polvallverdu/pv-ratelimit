@@ -79,6 +79,7 @@
 		"@types/bun": "latest",
 		"@types/pg": "^8.23.1",
 		"bunchee": "^6.5.4",
+		"ioredis": "^5.0.0",
 		"pg": "^8.23.1",
 		"testcontainers": "^11.2.1",
 		"typescript": "^5.8.3",
