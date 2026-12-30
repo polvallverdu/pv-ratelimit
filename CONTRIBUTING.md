@@ -39,9 +39,9 @@ bun test dummy/
 bun test ioredis/
 ```
 
-### Testing with Redis
+### Testing with Redis and Postgres
 
-The Redis tests use Testcontainers to automatically spin up Redis instances. Make sure Docker is running before executing Redis tests.
+These tests use Testcontainers to start the databases. Make sure Docker is running first.
 
 ### Adding Tests
 

@@ -47,8 +47,8 @@ jobs:
       - name: Set up Docker
         uses: docker/setup-docker-action@v4
 
-      - name: Pull latest redis image
-        run: docker pull redis:latest
+      - name: Pull the database images
+        run: docker pull redis:latest && docker pull postgres:18
 
       - name: Test
         run: bun run test

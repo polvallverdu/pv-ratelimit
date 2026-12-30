@@ -56,3 +56,17 @@ export {
 	MemoryThrottling,
 	MemoryTokenBucket,
 } from "./memory";
+
+// Export Postgres implementations
+export {
+	createTableSql,
+	deleteExpired,
+	type PostgresClient,
+	PostgresFixedWindowRateLimiter,
+	PostgresLeakyBucketRateLimiter,
+	type PostgresRateLimiterOptions,
+	PostgresSlidingLogRateLimiter,
+	PostgresSlidingWindowRateLimiter,
+	PostgresThrottlingRateLimiter,
+	PostgresTokenBucketRateLimiter,
+} from "./postgres";
