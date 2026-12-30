@@ -5,12 +5,12 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/polvallverdu/pv-ratelimit/ci.yml?branch=main)](https://github.com/polvallverdu/pv-ratelimit/actions)
 
-A comprehensive, type-safe TypeScript library providing multiple rate limiting algorithms with both in-memory and Redis-backed implementations.
+A comprehensive, type-safe TypeScript library providing multiple rate limiting algorithms with in-memory, Redis and Postgres implementations.
 
 ## ✨ Features
 
 - 🔄 **6 Rate Limiting Algorithms** - Fixed Window, Sliding Window, Sliding Log, Token Bucket, Leaky Bucket, and Throttling
-- 🗄️ **Multiple Backends** - Dummy, In-memory, and Redis implementations
+- 🗄️ **Multiple Backends** - Dummy, In-memory, Redis, and Postgres implementations
 - 📝 **Type-safe** - Full TypeScript support with strict typing
 - ⚡ **High performance** - Optimized Redis Lua scripts for atomic operations and Redis Cluster support
 - 🧪 **Well tested** - Comprehensive test coverage for all algorithms
@@ -44,6 +44,10 @@ bun add ioredis
 # Using npm
 npm install ioredis
 ```
+
+### Postgres Implementation
+
+It needs no extra package: it takes any client with a `query(text, values)` method, such as a [`pg`](https://node-postgres.com) `Pool` or [PGlite](https://pglite.dev).
 
 ## 🚀 Quick Start
 
@@ -120,6 +124,39 @@ if (result.success) {
   console.log("Rate limit exceeded!");
 }
 ```
+
+### Postgres-Backed (Production)
+
+For apps that already have Postgres and don't want to run Redis for this.
+
+```typescript
+import { Pool } from "pg";
+import {
+  createTableSql,
+  PostgresSlidingWindowRateLimiter,
+} from "pv-ratelimit/postgres";
+import { Duration } from "pv-duration";
+
+const pool = new Pool();
+
+// Once, in a migration
+await pool.query(createTableSql());
+
+// Sliding window: 20 requests per minute
+const rateLimiter = new PostgresSlidingWindowRateLimiter(
+  pool,
+  "chat", // name: keeps this limiter's counters apart from the others'
+  20, // limit
+  Duration.ofMinutes(1) // window duration
+);
+
+const result = await rateLimiter.consume("user:123");
+```
+
+- All limiters share one table, `pv_ratelimit`. To use another one, pass `{ table: "schema.name" }` as the last argument, and to `createTableSql` too.
+- Each request is a single atomic statement, so concurrent requests can't go over the limit.
+- Expired rows are deleted now and then as the limiters are used. `deleteExpired(pool)` does it on demand.
+- The user the app connects as needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the table.
 
 ## 🎯 Rate Limiting Algorithms
 
