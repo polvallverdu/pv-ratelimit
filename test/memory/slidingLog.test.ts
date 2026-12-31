@@ -44,6 +44,16 @@ describe("MemorySlidingLog", () => {
 		});
 	});
 
+	it("keeps a request for the whole interval, whenever it starts", async () => {
+		vi.setSystemTime(new Date("2027-01-01T00:00:00.900Z"));
+		const limiter = new MemorySlidingLog(1, Duration.ofSeconds(10));
+		await limiter.consume("ana");
+		vi.advanceTimersByTime(9_900);
+		expect((await limiter.consume("ana")).success).toBe(false);
+		vi.advanceTimersByTime(100);
+		expect((await limiter.consume("ana")).success).toBe(true);
+	});
+
 	runSlidingLogRateLimiterTests(
 		() => new MemorySlidingLog(5, Duration.ofSeconds(10)),
 	);

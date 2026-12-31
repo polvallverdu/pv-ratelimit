@@ -53,7 +53,7 @@ export class MemorySlidingLog implements SlidingLogRateLimiter {
 	 * @returns A promise resolving to the result of the operation.
 	 */
 	async consume(key: string): Promise<SlidingLogResult> {
-		const now = Math.floor(Date.now() / 1000);
+		const now = Date.now() / 1000;
 		const cutoffTime = now - this.interval;
 
 		// Get or create the timestamp array for this key
@@ -94,7 +94,7 @@ export class MemorySlidingLog implements SlidingLogRateLimiter {
 	 * @returns A promise resolving to the number of remaining requests.
 	 */
 	async getRemaining(key: string): Promise<number> {
-		const now = Math.floor(Date.now() / 1000);
+		const now = Date.now() / 1000;
 		const cutoffTime = now - this.interval;
 
 		const timestamps = this.storage.get(key);
@@ -128,7 +128,7 @@ export class MemorySlidingLog implements SlidingLogRateLimiter {
 	 * This method can be called periodically to prevent memory leaks.
 	 */
 	cleanup(): void {
-		const now = Math.floor(Date.now() / 1000);
+		const now = Date.now() / 1000;
 		const cutoffTime = now - this.interval;
 
 		for (const [key, timestamps] of this.storage.entries()) {
@@ -149,7 +149,7 @@ export class MemorySlidingLog implements SlidingLogRateLimiter {
 	 * @returns The number of active requests in the sliding window.
 	 */
 	getActiveRequests(key: string): number {
-		const now = Math.floor(Date.now() / 1000);
+		const now = Date.now() / 1000;
 		const cutoffTime = now - this.interval;
 
 		const timestamps = this.storage.get(key);
