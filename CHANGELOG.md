@@ -1,5 +1,11 @@
 # pv-ratelimit
 
+## 1.5.0
+
+### Minor Changes
+
+- 7ce8bed: Add `pv-ratelimit/drizzle`, with the Postgres limiters' table for Drizzle schemas, and document how to use them with Prisma and Kysely.
+
 ## 1.4.0
 
 ### Minor Changes
