@@ -158,6 +158,60 @@ const result = await rateLimiter.consume("user:123");
 - Expired rows are deleted now and then as the limiters are used. `deleteExpired(pool)` does it on demand.
 - The user the app connects as needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the table.
 
+If an ORM manages your database, let its migrations create the table instead of `createTableSql`:
+
+#### Drizzle
+
+Export the table from your schema, and Drizzle Kit adds it to your next migration:
+
+```typescript
+import { rateLimitTable } from "pv-ratelimit/drizzle";
+
+export const rateLimits = rateLimitTable();
+```
+
+It takes the same `{ table: "schema.name" }` as the limiters. For a Postgres schema other than `public`, export its `pgSchema("schema")` too, so that Drizzle Kit creates it. The limiters take the driver under Drizzle, `db.$client`, when it is `pg` or PGlite.
+
+#### Prisma
+
+Add the model to `schema.prisma`:
+
+```prisma
+model RateLimit {
+  key       String   @id
+  state     Float[]
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "pv_ratelimit_expires_at_idx")
+  @@map("pv_ratelimit")
+}
+```
+
+```typescript
+import type { PostgresClient } from "pv-ratelimit/postgres";
+
+const client: PostgresClient = {
+  query: async (text, values = []) => ({
+    rows: await prisma.$queryRawUnsafe(text, ...values),
+  }),
+};
+```
+
+#### Kysely
+
+```typescript
+import { CompiledQuery, sql } from "kysely";
+import { createTableSql, type PostgresClient } from "pv-ratelimit/postgres";
+
+// In a migration
+await sql.raw(createTableSql()).execute(db);
+
+const client: PostgresClient = {
+  query: (text, values) =>
+    db.executeQuery<Record<string, unknown>>(CompiledQuery.raw(text, values)),
+};
+```
+
 ## 🎯 Rate Limiting Algorithms
 
 ### 1. Fixed Window
