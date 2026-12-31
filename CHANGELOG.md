@@ -1,5 +1,11 @@
 # pv-ratelimit
 
+## 1.5.1
+
+### Patch Changes
+
+- e4ae015: `MemorySlidingLog` no longer lets a request expire up to a second early.
+
 ## 1.5.0
 
 ### Minor Changes
