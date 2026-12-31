@@ -1,7 +1,7 @@
 {
 	"name": "pv-ratelimit",
 	"type": "module",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"description": "Rate limiters for Redis, Postgres and memory",
 	"license": "Apache-2.0",
 	"main": "./dist/index.js",
