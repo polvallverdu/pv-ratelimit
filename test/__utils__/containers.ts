@@ -9,7 +9,7 @@ export function useRedisContainer() {
 
 	beforeAll(async () => {
 		redisContainer = await new RedisContainer("redis:latest").start();
-	});
+	}, 60_000);
 
 	afterAll(async () => {
 		await redisContainer?.stop();

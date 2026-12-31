@@ -37,11 +37,15 @@ const advance = (seconds: number) =>
 describe("Postgres rate limiters", () => {
 	const getContainer = usePostgresContainer();
 	let pool: Pool;
+	const closed: Promise<void>[] = [];
 
 	beforeAll(async () => {
 		pool = new Pool({
 			connectionString: getContainer()?.getConnectionUri(),
 			max: 20,
+		});
+		pool.on("connect", (client) => {
+			closed.push(new Promise((resolve) => client.once("end", resolve)));
 		});
 		await pool.query(createTableSql());
 	});
@@ -54,8 +58,11 @@ describe("Postgres rate limiters", () => {
 		vi.useRealTimers();
 	});
 
+	// `pool.end` resolves before its connections close, and Postgres stopping
+	// under an open one is an uncaught error.
 	afterAll(async () => {
 		await pool.end();
+		await Promise.all(closed);
 	});
 
 	// The shared tests fake every timer; `pg` waits on none of them.
