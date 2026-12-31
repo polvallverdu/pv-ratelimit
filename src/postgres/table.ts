@@ -3,12 +3,18 @@ import type { PostgresClient, PostgresRateLimiterOptions } from "./client";
 const DEFAULT_TABLE = "pv_ratelimit";
 const IDENTIFIER = /^[a-z_][a-z0-9_$]*$/i;
 
-export function quoteTable(table: string = DEFAULT_TABLE): string {
+export function tableName(table: string = DEFAULT_TABLE) {
 	const parts = table.split(".");
 	if (parts.length > 2 || !parts.every((part) => IDENTIFIER.test(part))) {
 		throw new Error(`Invalid table name: ${table}`);
 	}
-	return parts.map((part) => `"${part}"`).join(".");
+	const name = parts.pop() as string;
+	return { schema: parts[0], name };
+}
+
+export function quoteTable(table?: string): string {
+	const { schema, name } = tableName(table);
+	return schema ? `"${schema}"."${name}"` : `"${name}"`;
 }
 
 /**
@@ -17,7 +23,7 @@ export function quoteTable(table: string = DEFAULT_TABLE): string {
  */
 export function createTableSql(options: PostgresRateLimiterOptions = {}) {
 	const table = quoteTable(options.table);
-	const index = `"${table.replace(/"/g, "").split(".").pop()}_expires_at_idx"`;
+	const index = `"${tableName(options.table).name}_expires_at_idx"`;
 	return `CREATE TABLE IF NOT EXISTS ${table} (
 	"key" text PRIMARY KEY,
 	"state" double precision[] NOT NULL,
